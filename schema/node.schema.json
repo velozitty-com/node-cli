@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/node.schema.json",
+  "title": "ClusterNode",
+  "description": "Compute node record held by the cluster coordinator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "module", "type", "status", "endpoints", "metrics"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^nod\\.[0-9a-zA-Z]{27}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "module": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "type": { "type": "string", "enum": ["node"] },
+    "subdomain": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["online", "starting", "draining", "offline"]
+    },
+    "provider": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "metadata": { "type": "object" }
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "route_endpoint.schema.json" }
+    },
+    "hardware": { "type": "object" },
+    "server": {
+      "type": "object",
+      "required": ["fingerprint"],
+      "properties": {
+        "fingerprint": { "type": "string", "pattern": "^srv_[0-9a-f]{64}$" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["cpu", "ram", "load_score"],
+      "properties": {
+        "cpu": {
+          "type": "object",
+          "required": ["cores", "usage"],
+          "properties": {
+            "cores": { "type": "integer", "minimum": 1 },
+            "usage": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "ram": {
+          "type": "object",
+          "required": ["total", "used"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "used": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "load_score": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "last_heartbeat": { "type": "integer" },
+    "registered_at": { "type": "integer" }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/audit_event.schema.json",
+  "title": "AuditEvent",
+  "description": "Immutable corporate audit record ingested through POST /audit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["timestamp", "actor", "action", "type", "target"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^aud\\.[0-9a-zA-Z]{27}$"
+    },
+    "timestamp": {
+      "type": "integer",
+      "description": "Event occurrence epoch milliseconds."
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name", "id"],
+      "properties": {
+        "type": { "type": "string", "enum": ["node", "admin", "account"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Lowercase snake case mutation performed."
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "description": "High-level audit domain classification."
+    },
+    "target": { "type": "string", "minLength": 1 },
+    "metadata": { "type": "object" }
+  }
+}

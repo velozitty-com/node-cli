@@ -1,0 +1,29 @@
+{
+  "name": "@cloudflare-nodes/node-cli",
+  "version": "1.0.0",
+  "description": "Compute node sidecar daemon and CLI: registration, ingress reverse proxy, egress forward proxy, lifecycle signals, and hardware profiling",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "cloudflare-node": "./bin/node.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./constants": "./src/constants.js",
+    "./config": "./src/config.js",
+    "./route": "./src/route.js",
+    "./schema/*": "./schema/*"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "eslint src/"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  }
+}

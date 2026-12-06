@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/session_token.schema.json",
+  "title": "SessionTokenRecord",
+  "description": "Verified session token digest held by the perimeter token store.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["token_hash", "identity_id", "type", "scopes", "expires_at"],
+  "properties": {
+    "token_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 digest of the raw ses.<hex> token."
+    },
+    "identity_id": { "type": "string", "minLength": 1 },
+    "account_id": { "type": ["string", "null"] },
+    "type": { "type": "string", "enum": ["session"] },
+    "scopes": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "expires_at": {
+      "type": "integer",
+      "description": "Unix epoch seconds after which the digest is rejected."
+    },
+    "created_at": { "type": "integer" }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/node_grant.schema.json",
+  "title": "NodeGrant",
+  "description": "Persistent operator-approved admission credential presented as Authorization: NodeGrant <token>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "node_id", "name", "module", "addresses", "status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ngr\\.[0-9a-f]{64}$",
+      "description": "Symmetrical grant token."
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^nod\\.[0-9a-zA-Z]{27}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "module": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "addresses": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "subdomain": { "type": ["string", "null"] },
+    "status": { "type": "string", "enum": ["active", "revoked"] },
+    "created_at": { "type": "integer" },
+    "revoked_at": { "type": ["integer", "null"] }
+  }
+}

@@ -103,7 +103,7 @@ export function loadConfig(cliOptions = {}) {
     listenHost: firstDefined(cliOptions['listen-host'], fileConfig.listen_host, env.LISTEN_HOST, DEFAULT_HOST),
     egressPort: parseInteger(firstDefined(cliOptions['egress-port'], fileConfig.egress_port, env.EGRESS_PORT), DEFAULT_EGRESS_PORT),
     egressBindHost: firstDefined(cliOptions['egress-bind-host'], fileConfig.egress_bind_host, env.EGRESS_BIND_HOST, DEFAULT_HOST),
-    drainTimeout: parseInteger(firstDefined(cliOptions['drain-timeout'], fileConfig.drain_timeout, env.DRAIN_TIMEOUT), DEFAULT_DRAIN_TIMEOUT),
+    drain_timeout: parseInteger(firstDefined(cliOptions['drain-timeout'], fileConfig.drain_timeout, env.DRAIN_TIMEOUT), DEFAULT_DRAIN_TIMEOUT),
     grantPath: firstDefined(cliOptions.grant, fileConfig.grant, env.GRANT_PATH, path.join(root, DEFAULT_GRANT_NAME)),
     pidPath: path.join(runtimeRoot, 'node.pid'),
     infoPath: path.join(runtimeRoot, 'node.info'),

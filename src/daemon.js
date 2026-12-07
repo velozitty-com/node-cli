@@ -140,7 +140,7 @@ export class Daemon {
       this.machine.transition(NodeState.OFFLINE)
     }
 
-    this.reporter.event('node.draining', { reason, timeout: this.config.drainTimeout })
+    this.reporter.event('node.draining', { reason, timeout: this.config.drain_timeout })
 
     try {
       await this.client.drain(this.nodeKey)
@@ -148,7 +148,7 @@ export class Daemon {
       this.reporter.event('node.drain_notify_failed', { error: err.message })
     }
 
-    await Promise.race([this.closeServers(), sleep(this.config.drainTimeout)])
+    await Promise.race([this.closeServers(), sleep(this.config.drain_timeout)])
 
     this.machine.transition(NodeState.OFFLINE)
     this.persistInfo()

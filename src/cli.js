@@ -161,7 +161,7 @@ async function executeDrain(options, reporter) {
   }
 
   process.kill(pid, 'SIGUSR2')
-  const deadline = Date.now() + integerOption(options.timeout, config.drainTimeout)
+  const deadline = Date.now() + integerOption(options.timeout, config.drain_timeout)
   const infoPath = config.infoPath
 
   while (Date.now() < deadline) {

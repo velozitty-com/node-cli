@@ -54,9 +54,9 @@ export class Daemon {
 
     this.config = config
     this.reporter = reporter
-    this.client = client || new EdgeClient({ edgeUrl: config.edgeUrl })
+    this.client = client || new EdgeClient({ edge_url: config.edge_url })
     this.machine = new Machine(NodeState.BOOT)
-    this.nodeId = null
+    this.node_id = null
     this.nodeKey = null
     this.grant = null
     this.attempts = 0
@@ -68,7 +68,7 @@ export class Daemon {
     this.ingress = new IngressProxy({
       config,
       machine: this.machine,
-      onDrain: reason => this.drain(reason)
+      on_drain: reason => this.drain(reason)
     })
     this.egress = new EgressProxy({ config })
   }
@@ -81,17 +81,17 @@ export class Daemon {
    * @returns {Promise<{node_id: string, status: string}>} Running record
    */
   async start() {
-    const existing = readPid(this.config.pidPath)
+    const existing = readPid(this.config.pid_path)
     if (existing !== null && existing !== process.pid) {
       const error = new Error('another node instance is running with pid ' + existing)
-      error.exitCode = ExitCode.STATE_CONFLICT
+      error.exit_code = ExitCode.STATE_CONFLICT
       throw error
     }
 
-    writePid(this.config.pidPath)
+    writePid(this.config.pid_path)
     this.installSignalHandlers()
 
-    this.grant = readGrant(this.config.grantPath)
+    this.grant = readGrant(this.config.grant_path)
 
     while (this.grant === null) {
       this.machine.transition(NodeState.ENROLL)
@@ -106,9 +106,9 @@ export class Daemon {
     await this.egress.listen()
 
     this.reporter.event('node.listening', {
-      node_id: this.nodeId,
-      listen_port: this.config.listenPort,
-      egress_port: this.config.egressPort
+      node_id: this.node_id,
+      listen_port: this.config.listen_port,
+      egress_port: this.config.egress_port
     })
 
     const first = await this.sendHeartbeat()
@@ -119,7 +119,7 @@ export class Daemon {
     this.scheduleHeartbeat()
     this.persistInfo()
 
-    return { node_id: this.nodeId, status: this.machine.state }
+    return { node_id: this.node_id, status: this.machine.state }
   }
 
   /**
@@ -152,9 +152,9 @@ export class Daemon {
 
     this.machine.transition(NodeState.OFFLINE)
     this.persistInfo()
-    this.reporter.event('node.offline', { node_id: this.nodeId })
-    releaseDrainWaiters(this.config.waitersPath)
-    removePid(this.config.pidPath)
+    this.reporter.event('node.offline', { node_id: this.node_id })
+    releaseDrainWaiters(this.config.waiters_path)
+    removePid(this.config.pid_path)
 
     return { status: this.machine.state, drained: true }
   }
@@ -168,11 +168,11 @@ export class Daemon {
     return {
       running: true,
       pid: process.pid,
-      node_id: this.nodeId,
+      node_id: this.node_id,
       state: this.machine.state,
       started_at: this.startedAt,
-      listen_port: this.config.listenPort,
-      egress_port: this.config.egressPort,
+      listen_port: this.config.listen_port,
+      egress_port: this.config.egress_port,
       granted: this.grant !== null
     }
   }
@@ -205,7 +205,7 @@ export class Daemon {
     const payload = {
       name: this.config.name || fingerprint.hostname,
       module: this.config.module,
-      listen_port: this.config.listenPort,
+      listen_port: this.config.listen_port,
       hardware,
       server: { fingerprint: fingerprint.fingerprint },
       provider: this.config.provider || undefined,
@@ -218,11 +218,11 @@ export class Daemon {
     } catch (err) {
       this.machine.transition(NodeState.OFFLINE)
       const failure = new Error('registration rejected: ' + err.message)
-      failure.exitCode = err.status === 401 || err.status === 403 ? ExitCode.ADMISSION_REJECTED : ExitCode.NETWORK_ERROR
+      failure.exit_code = err.status === 401 || err.status === 403 ? ExitCode.ADMISSION_REJECTED : ExitCode.NETWORK_ERROR
       throw failure
     }
 
-    this.nodeId = response.node_id
+    this.node_id = response.node_id
     this.nodeKey = response.node_key
 
     if (!this.machine.transition(NodeState.STARTING)) {
@@ -231,10 +231,10 @@ export class Daemon {
 
     this.ingress.setNodeKey(this.nodeKey)
     this.egress.setNodeKey(this.nodeKey)
-    this.reporter.event('node.registered', { node_id: this.nodeId, status: response.status })
+    this.reporter.event('node.registered', { node_id: this.node_id, status: response.status })
 
-    if (this.config.drainOnStart === true) {
-      registerDrainWaiter(this.config.waitersPath, this.config.waitersPath + '/on-start')
+    if (this.config.drain_on_start === true) {
+      registerDrainWaiter(this.config.waiters_path, this.config.waiters_path + '/on-start')
     }
   }
 
@@ -255,7 +255,7 @@ export class Daemon {
 
       if (this.machine.state === NodeState.STARTING && this.machine.transition(NodeState.ONLINE)) {
         this.persistInfo()
-        this.reporter.event('node.online', { node_id: this.nodeId })
+        this.reporter.event('node.online', { node_id: this.node_id })
       }
 
       return true
@@ -287,7 +287,7 @@ export class Daemon {
 
     try {
       await this.handshake()
-      this.reporter.event('node.recovered', { node_id: this.nodeId })
+      this.reporter.event('node.recovered', { node_id: this.node_id })
     } catch (err) {
       this.reporter.event('node.recovery_failed', { error: err.message })
     }
@@ -313,7 +313,7 @@ export class Daemon {
   }
 
   persistInfo() {
-    writeInfo(this.config.infoPath, this.status())
+    writeInfo(this.config.info_path, this.status())
   }
 
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/node.schema.json",
+  "$id": "https://github.com/velozitty/node-cli/schema/node.schema.json",
   "title": "ClusterNode",
   "description": "Compute node record held by the cluster coordinator.",
   "type": "object",

@@ -9,10 +9,10 @@
 
 import { runCli } from '../src/cli.js'
 
-if (process.platform !== 'linux' && !process.env.CLOUDFLARE_NODES_ALLOW_NON_LINUX) {
+if (process.platform !== 'linux' && !process.env.NODE_CLI_ALLOW_NON_LINUX) {
   console.error(JSON.stringify({
     success: false,
-    error: 'cloudflare-node operates exclusively on linux hosts; set CLOUDFLARE_NODES_ALLOW_NON_LINUX for offline development'
+    error: 'node-cli operates exclusively on linux hosts; set NODE_CLI_ALLOW_NON_LINUX for offline development'
   }))
   process.exit(1)
 }

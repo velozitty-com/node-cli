@@ -17,12 +17,12 @@ import { GRANT_FILE_MODE, BASE_DIRECTORY_MODE, TokenPrefix } from '../constants.
 /**
  * Persists an admission grant atomically with the canonical restrictive mode.
  *
- * @param {string} grantPath - Destination path
+ * @param {string} grant_path - Destination path
  * @param {string} token - `ngr.` grant token
  * @returns {void}
  * @throws {TypeError} When the token does not match the canonical grammar
  */
-export function writeGrant(grantPath, token) {
+export function writeGrant(grant_path, token) {
   // Verifications
   if (typeof token !== 'string' || !token.startsWith(TokenPrefix.GRANT)) {
     throw new TypeError('grant must be a string starting with ' + TokenPrefix.GRANT)
@@ -30,40 +30,40 @@ export function writeGrant(grantPath, token) {
     throw new TypeError('grant must carry at least 20 characters of entropy')
   }
 
-  fs.mkdirSync(path.dirname(grantPath), { recursive: true, mode: BASE_DIRECTORY_MODE })
-  const temporary = grantPath + '.tmp'
+  fs.mkdirSync(path.dirname(grant_path), { recursive: true, mode: BASE_DIRECTORY_MODE })
+  const temporary = grant_path + '.tmp'
   fs.writeFileSync(temporary, token + '\n', { mode: GRANT_FILE_MODE })
-  fs.renameSync(temporary, grantPath)
-  fs.chmodSync(grantPath, GRANT_FILE_MODE)
+  fs.renameSync(temporary, grant_path)
+  fs.chmodSync(grant_path, GRANT_FILE_MODE)
 }
 
 /**
  * Reads a persisted grant.
  *
- * @param {string} grantPath - Source path
+ * @param {string} grant_path - Source path
  * @returns {string|null} Grant token or null when absent
  */
-export function readGrant(grantPath) {
-  if (!fs.existsSync(grantPath)) {
+export function readGrant(grant_path) {
+  if (!fs.existsSync(grant_path)) {
     return null
   }
 
-  const token = fs.readFileSync(grantPath, 'utf8').trim()
+  const token = fs.readFileSync(grant_path, 'utf8').trim()
   return token.length > 0 ? token : null
 }
 
 /**
  * Removes a persisted grant.
  *
- * @param {string} grantPath - Source path
+ * @param {string} grant_path - Source path
  * @returns {boolean} True when a grant was removed
  */
-export function removeGrant(grantPath) {
-  if (!fs.existsSync(grantPath)) {
+export function removeGrant(grant_path) {
+  if (!fs.existsSync(grant_path)) {
     return false
   }
 
-  fs.rmSync(grantPath, { force: true })
+  fs.rmSync(grant_path, { force: true })
   return true
 }
 

@@ -1,4 +1,4 @@
-# Compute Node Sidecar & CLI (`@cloudflare-nodes/node-cli`)
+# Compute Node Sidecar & CLI (`@velozitty/node-cli`)
 
 Sidecar daemon and command line interface for compute nodes: enrollment, registration handshake, periodic liveness, ingress reverse proxy with origin proof verification, egress forward proxy, hardware profiling, and graceful draining.
 
@@ -54,7 +54,7 @@ Hardware inventory, deterministic host fingerprint, and the deterministic benchm
 ## 3. Usage
 
 ```bash
-cloudflare-node init \
+node-cli init \
   --domain example.com \
   --module checkout \
   --upstream http://127.0.0.1:3000 \
@@ -62,8 +62,8 @@ cloudflare-node init \
 ```
 
 ```bash
-cloudflare-node status --json
-cloudflare-node benchmark --json
+node-cli status --json
+node-cli benchmark --json
 ```
 
 Installation, grant provisioning, and supervision are documented in [DEPLOYMENT.md](DEPLOYMENT.md).

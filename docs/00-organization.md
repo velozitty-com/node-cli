@@ -12,7 +12,7 @@ flowchart LR
     Ingress --> App["Application Upstream"]
     App --> Egress["Egress Proxy 9091"]
     Egress -->|"NodeKey stamped"| Edge
-    Supervisor["Supervisor / SDK"] -->|"signals"| Daemon["cloudflare-node"]
+    Supervisor["Supervisor / SDK"] -->|"signals"| Daemon["node-cli"]
     Daemon --> Ingress
     Daemon --> Egress
 ```
@@ -34,13 +34,13 @@ The sidecar never decides routing. It advertises a manifest and forwards what th
 
 | Path | Mode | Purpose |
 | :--- | :--- | :--- |
-| `/etc/cloudflare-nodes` | `0755` | Configuration root. |
-| `/etc/cloudflare-nodes/node_grant` | `0600` | Persistent admission grant. The only credential written to disk. |
-| `/run/cloudflare-nodes/node.pid` | `0644` | Live process identifier, removed on clean shutdown. |
-| `/run/cloudflare-nodes/node.info` | `0644` | Informational record with node identifier, lifecycle state, and ports. |
-| `/run/cloudflare-nodes/drain-waiters` | `0755` | Waiter registry used by drain orchestration. |
+| `/etc/node-cli` | `0755` | Configuration root. |
+| `/etc/node-cli/node_grant` | `0600` | Persistent admission grant. The only credential written to disk. |
+| `/run/node-cli/node.pid` | `0644` | Live process identifier, removed on clean shutdown. |
+| `/run/node-cli/node.info` | `0644` | Informational record with node identifier, lifecycle state, and ports. |
+| `/run/node-cli/drain-waiters` | `0755` | Waiter registry used by drain orchestration. |
 
-Both roots are configurable through `--root` and `--runtime-root`, or through `CLOUDFLARE_NODES_ROOT` and `CLOUDFLARE_NODES_RUNTIME_ROOT`. The grant is written atomically through a temporary file followed by a rename, and its mode is reapplied after the rename.
+Both roots are configurable through `--root` and `--runtime-root`, or through `NODE_CLI_ROOT` and `NODE_CLI_RUNTIME_ROOT`. The grant is written atomically through a temporary file followed by a rename, and its mode is reapplied after the rename.
 
 ---
 

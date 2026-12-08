@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/session_token.schema.json",
+  "$id": "https://github.com/velozitty/node-cli/schema/session_token.schema.json",
   "title": "SessionTokenRecord",
   "description": "Verified session token digest held by the perimeter token store.",
   "type": "object",

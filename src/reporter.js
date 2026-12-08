@@ -18,19 +18,19 @@ export class Reporter {
    * @param {Object} [options={}] - Reporter options
    * @param {boolean} [options.json=false] - Emit machine-readable envelopes instead of text
    * @param {Function} [options.write=console.log] - Standard output sink
-   * @param {Function} [options.writeError=console.error] - Standard error sink
+   * @param {Function} [options.write_error=console.error] - Standard error sink
    */
-  constructor({ json = false, write = console.log, writeError = console.error } = {}) {
+  constructor({ json = false, write = console.log, write_error = console.error } = {}) {
     // Verifications
     if (typeof json !== 'boolean') {
       throw new TypeError('json must be a boolean')
-    } else if (typeof write !== 'function' || typeof writeError !== 'function') {
-      throw new TypeError('write and writeError must be functions')
+    } else if (typeof write !== 'function' || typeof write_error !== 'function') {
+      throw new TypeError('write and write_error must be functions')
     }
 
     this.json = json
     this.write = write
-    this.writeError = writeError
+    this.write_error = write_error
   }
 
   // Public Methods
@@ -61,11 +61,11 @@ export class Reporter {
    */
   error(message) {
     if (this.json) {
-      this.writeError(JSON.stringify({ success: false, error: message }))
+      this.write_error(JSON.stringify({ success: false, error: message }))
       return
     }
 
-    this.writeError(message)
+    this.write_error(message)
   }
 
   /**

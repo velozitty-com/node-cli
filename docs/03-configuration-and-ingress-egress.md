@@ -56,8 +56,8 @@ Precedence is strict: a flag wins over the file, and the file wins over the envi
 | `provider` | `Object` | `{ type, id }` | Infrastructure descriptor. |
 | `routes` | `Array` | Non-empty | Advertised manifest. |
 | `grant` | `String` | Absolute path | Grant file override. |
-| `root` | `String` | Absolute path | Configuration root, default `/etc/cloudflare-nodes`. |
-| `runtime_root` | `String` | Absolute path | Runtime root, default `/run/cloudflare-nodes`. |
+| `root` | `String` | Absolute path | Configuration root, default `/etc/node-cli`. |
+| `runtime_root` | `String` | Absolute path | Runtime root, default `/run/node-cli`. |
 
 Environment variables mirror every scalar: `EDGE_URL`, `DOMAIN`, `NODE_NAME`, `MODULE`, `UPSTREAM_URL`, `LISTEN_PORT`, `LISTEN_HOST`, `EGRESS_PORT`, `EGRESS_BIND_HOST`, `DRAIN_TIMEOUT`, `GRANT_PATH`, `ALIASES`, `NODE_ADDRESSES`, `ALLOWED_HOSTS`.
 

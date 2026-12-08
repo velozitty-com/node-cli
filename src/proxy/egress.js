@@ -27,14 +27,14 @@ export class EgressProxy {
     // Verifications
     if (!config || typeof config !== 'object') {
       throw new TypeError('config must be an object')
-    } else if (typeof config.egressPort !== 'number') {
-      throw new TypeError('config.egressPort must be a number')
+    } else if (typeof config.egress_port !== 'number') {
+      throw new TypeError('config.egress_port must be a number')
     }
 
     this.config = config
     this.logger = logger
     this.nodeKey = null
-    this.allowedHosts = buildAllowedHosts(config)
+    this.allowed_hosts = buildAllowedHosts(config)
     this.server = http.createServer((request, response) => this.handle(request, response))
     this.server.on('connect', (request, socket, head) => this.handleConnect(request, socket, head))
   }
@@ -49,9 +49,9 @@ export class EgressProxy {
   listen() {
     return new Promise((resolve, reject) => {
       this.server.once('error', reject)
-      this.server.listen(this.config.egressPort, this.config.egressBindHost, () => {
+      this.server.listen(this.config.egress_port, this.config.egress_bind_host, () => {
         this.server.removeListener('error', reject)
-        resolve({ host: this.config.egressBindHost, port: this.config.egressPort })
+        resolve({ host: this.config.egress_bind_host, port: this.config.egress_port })
       })
     })
   }
@@ -134,7 +134,7 @@ export class EgressProxy {
   }
 
   isAllowed(hostname) {
-    return this.allowedHosts.has(String(hostname).toLowerCase())
+    return this.allowed_hosts.has(String(hostname).toLowerCase())
   }
 
   reject(response, status, error) {
@@ -157,7 +157,7 @@ function parseTarget(rawUrl) {
 
 function buildAllowedHosts(config) {
   const hosts = new Set()
-  const edge = config.edgeUrl ? new URL(config.edgeUrl).hostname.toLowerCase() : null
+  const edge = config.edge_url ? new URL(config.edge_url).hostname.toLowerCase() : null
 
   if (edge !== null) {
     hosts.add(edge)
@@ -171,7 +171,7 @@ function buildAllowedHosts(config) {
     hosts.add(String(alias).toLowerCase())
   }
 
-  for (const host of config.allowedHosts || []) {
+  for (const host of config.allowed_hosts || []) {
     hosts.add(String(host).toLowerCase())
   }
 

@@ -17,8 +17,8 @@ export const DEFAULT_STATIC_RATE_WINDOW = 60000
 
 // Constants for paths system
 
-export const DEFAULT_ROOT = '/etc/cloudflare-nodes'
-export const DEFAULT_RUNTIME_ROOT = '/run/cloudflare-nodes'
+export const DEFAULT_ROOT = '/etc/node-cli'
+export const DEFAULT_RUNTIME_ROOT = '/run/node-cli'
 export const DEFAULT_GRANT_NAME = 'node_grant'
 export const BASE_DIRECTORY_MODE = 0o755
 export const GRANT_FILE_MODE = 0o600

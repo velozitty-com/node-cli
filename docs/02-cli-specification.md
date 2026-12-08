@@ -7,7 +7,7 @@ This chapter specifies the eight commands, option precedence, the machine-readab
 ## 2.1 Invocation
 
 ```bash
-cloudflare-node <command> [options]
+node-cli <command> [options]
 ```
 
 | Rule | Contract |
@@ -15,7 +15,7 @@ cloudflare-node <command> [options]
 | Precedence | Command flags override the JSON file, which overrides environment variables. |
 | Output | Human-readable text by default; envelopes and NDJSON under `--json`. |
 | Exit code | The canonical table in [Chapter 00](00-organization.md#05-exit-codes). |
-| Platform | Linux; `CLOUDFLARE_NODES_ALLOW_NON_LINUX` permits offline development. |
+| Platform | Linux; `NODE_CLI_ALLOW_NON_LINUX` permits offline development. |
 
 ---
 
@@ -109,7 +109,7 @@ An expired wait returns `{ "drained": false, "status": "draining" }` and exit co
 
 ### 2.2.6 `enroll`
 
-Shares the `init` validation set and persists the grant without starting listeners. The terminal record is `{ "node_id": "...", "grant_path": "/etc/cloudflare-nodes/node_grant" }`.
+Shares the `init` validation set and persists the grant without starting listeners. The terminal record is `{ "node_id": "...", "grant_path": "/etc/node-cli/node_grant" }`.
 
 ### 2.2.7 `benchmark`
 
@@ -149,7 +149,7 @@ Collections emitted by future administrative commands follow the paginated envel
 | `1` | Missing option | `--module is required and must be a non-empty string` |
 | `1` | Invalid manifest | `endpoint at index 0 contains illegal wildcard '*' at /api/*` |
 | `1` | Port conflict | `--listen-port and --egress-port must differ` |
-| `1` | Configuration file | `configuration file not found at /etc/cloudflare-nodes/node.json` |
+| `1` | Configuration file | `configuration file not found at /etc/node-cli/node.json` |
 | `2` | Second instance | `another node instance is running with pid 4812` |
 | `2` | Control without daemon | `node is not running; nothing to drain` |
 | `4` | Unreachable edge | `edge request failed: fetch failed` |

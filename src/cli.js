@@ -9,7 +9,7 @@
 import process from 'node:process'
 
 import { ExitCode } from './constants.js'
-import { loadConfig, parseArgv, validateInitConfig } from './config.js'
+import { loadConfig, parse_argv, validateInitConfig } from './config.js'
 import { Reporter } from './reporter.js'
 import { Daemon } from './daemon.js'
 import { EdgeClient } from './cluster/client.js'
@@ -38,7 +38,7 @@ export const COMMANDS = Object.freeze([
  * @returns {Promise<number>} Process exit code
  */
 export async function runCli(argv) {
-  const { command, options } = parseArgv(argv)
+  const { command, options } = parse_argv(argv)
   const reporter = new Reporter({ json: options.json === true || options.json === 'true' })
 
   if (command === null || command === 'help' || options.help === true) {
@@ -55,7 +55,7 @@ export async function runCli(argv) {
     return await dispatch(command, options, reporter)
   } catch (err) {
     reporter.error(err.message)
-    return err.exitCode !== undefined ? err.exitCode : ExitCode.VALIDATION_ERROR
+    return err.exit_code !== undefined ? err.exit_code : ExitCode.VALIDATION_ERROR
   }
 }
 
@@ -110,22 +110,22 @@ async function dispatch(command, options, reporter) {
 
 function executeStatus(options, reporter) {
   const config = loadConfig(options)
-  const pid = readPid(config.pidPath)
+  const pid = readPid(config.pid_path)
 
   if (pid === null) {
     reporter.success({ running: false, pid: null }, 'node is not running')
     return ExitCode.SUCCESS
   }
 
-  const info = readInfo(config.infoPath) || {}
-  const record = Object.assign({ running: true, pid }, info, { granted: readGrant(config.grantPath) !== null })
+  const info = readInfo(config.info_path) || {}
+  const record = Object.assign({ running: true, pid }, info, { granted: readGrant(config.grant_path) !== null })
   reporter.success(record, 'node running with pid ' + pid + ' in state ' + (record.state || 'unknown'))
   return ExitCode.SUCCESS
 }
 
 async function executeStop(options, reporter) {
   const config = loadConfig(options)
-  const pid = readPid(config.pidPath)
+  const pid = readPid(config.pid_path)
 
   if (pid === null) {
     reporter.success({ running: false, stopped: true }, 'node is not running')
@@ -138,22 +138,22 @@ async function executeStop(options, reporter) {
   const deadline = Date.now() + timeout
   while (Date.now() < deadline) {
     await sleep(250)
-    if (readPid(config.pidPath) === null) {
-      removePid(config.pidPath)
+    if (readPid(config.pid_path) === null) {
+      removePid(config.pid_path)
       reporter.success({ running: false, stopped: true, pid }, 'node stopped gracefully')
       return ExitCode.SUCCESS
     }
   }
 
   process.kill(pid, 'SIGKILL')
-  removePid(config.pidPath)
+  removePid(config.pid_path)
   reporter.success({ running: false, stopped: true, pid, forced: true }, 'node terminated after ' + timeout + ' milliseconds')
   return ExitCode.SUCCESS
 }
 
 async function executeDrain(options, reporter) {
   const config = loadConfig(options)
-  const pid = readPid(config.pidPath)
+  const pid = readPid(config.pid_path)
 
   if (pid === null) {
     reporter.error('node is not running; nothing to drain')
@@ -162,11 +162,11 @@ async function executeDrain(options, reporter) {
 
   process.kill(pid, 'SIGUSR2')
   const deadline = Date.now() + integerOption(options.timeout, config.drain_timeout)
-  const infoPath = config.infoPath
+  const info_path = config.info_path
 
   while (Date.now() < deadline) {
     await sleep(250)
-    const info = readInfo(infoPath)
+    const info = readInfo(info_path)
     if (info !== null && info.state === 'OFFLINE') {
       reporter.success({ drained: true, pid, status: 'offline' }, 'node drained and offline')
       return ExitCode.SUCCESS
@@ -179,7 +179,7 @@ async function executeDrain(options, reporter) {
 
 function executeNotify(options, reporter) {
   const config = loadConfig(options)
-  const pid = readPid(config.pidPath)
+  const pid = readPid(config.pid_path)
 
   if (pid === null) {
     reporter.error('node is not running; cannot signal')
@@ -195,15 +195,15 @@ async function executeEnroll(options, reporter) {
   const config = loadConfig(options)
   validateInitConfig(config)
 
-  const client = new EdgeClient({ edgeUrl: config.edgeUrl })
+  const client = new EdgeClient({ edge_url: config.edge_url })
   const approved = await enrollNode(client, config, reporter)
-  reporter.success({ node_id: approved.nodeId, grant_path: config.grantPath }, 'grant persisted at ' + config.grantPath)
+  reporter.success({ node_id: approved.node_id, grant_path: config.grant_path }, 'grant persisted at ' + config.grant_path)
   return ExitCode.SUCCESS
 }
 
 function printHelp(reporter) {
   const usage = [
-    'Usage: cloudflare-node <command> [options]',
+    'Usage: node-cli <command> [options]',
     '',
     'Commands:',
     '  init         Start the sidecar daemon (enrolls when no grant exists)',
@@ -219,8 +219,8 @@ function printHelp(reporter) {
     '  --json           Emit machine-readable envelopes and NDJSON events',
     '  --config <path>  Load a JSON configuration file',
     '  --edge-url <url> Cluster base URL (or --domain <apex>)',
-    '  --root <path>    Configuration root (default /etc/cloudflare-nodes)',
-    '  --runtime-root   Runtime root (default /run/cloudflare-nodes)'
+    '  --root <path>    Configuration root (default /etc/node-cli)',
+    '  --runtime-root   Runtime root (default /run/node-cli)'
   ].join('\n')
 
   if (reporter.json) {

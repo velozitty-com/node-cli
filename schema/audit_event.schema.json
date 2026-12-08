@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cloudflare-nodes/cloudflare-worker/schema/audit_event.schema.json",
+  "$id": "https://github.com/velozitty/node-cli/schema/audit_event.schema.json",
   "title": "AuditEvent",
   "description": "Immutable corporate audit record ingested through POST /audit.",
   "type": "object",

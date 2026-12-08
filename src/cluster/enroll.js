@@ -27,7 +27,7 @@ export function buildEnrollmentPayload(config) {
     name: config.name || defaultName(fingerprint.hostname),
     module: config.module,
     addresses: config.addresses || [],
-    listen_port: config.listenPort,
+    listen_port: config.listen_port,
     hardware,
     server: { fingerprint: fingerprint.fingerprint },
     provider: config.provider || undefined
@@ -43,7 +43,7 @@ export function buildEnrollmentPayload(config) {
  * @param {Object} [options={}] - Workflow options
  * @param {number} [options.timeout=ENROLL_TIMEOUT] - Polling deadline in milliseconds
  * @param {number} [options.interval=ENROLL_POLL_INTERVAL] - Polling cadence in milliseconds
- * @returns {Promise<{grant: string, nodeId: string}>} Approved admission record
+ * @returns {Promise<{grant: string, node_id: string}>} Approved admission record
  */
 export async function enrollNode(client, config, reporter, { timeout = ENROLL_TIMEOUT, interval = ENROLL_POLL_INTERVAL } = {}) {
   // Verifications
@@ -77,13 +77,13 @@ export async function enrollNode(client, config, reporter, { timeout = ENROLL_TI
         throw new Error('approval did not include a grant and node identifier')
       }
 
-      writeGrant(config.grantPath, status.grant)
+      writeGrant(config.grant_path, status.grant)
       reporter.event('enroll.approved', { id, node_id: status.node_id })
-      return { grant: status.grant, nodeId: status.node_id }
+      return { grant: status.grant, node_id: status.node_id }
     } else if (status.status === 'rejected') {
       reporter.event('enroll.rejected', { id })
       const error = new Error('enrollment rejected by the operator')
-      error.exitCode = ExitCode.ADMISSION_REJECTED
+      error.exit_code = ExitCode.ADMISSION_REJECTED
       throw error
     }
 

@@ -1,5 +1,5 @@
 /**
- * Public surface of `@cloudflare-nodes/node-cli`.
+ * Public surface of `@velozitty/node-cli`.
  * Re-exports the configuration contract, route model, lifecycle machine, credential helpers,
  * hardware profiling, and the daemon so the SDK and embedding runtimes never duplicate logic.
  *
@@ -7,7 +7,7 @@
  */
 
 export { runCli, COMMANDS } from './cli.js'
-export { loadConfig, parseArgv, validateInitConfig } from './config.js'
+export { loadConfig, parse_argv, validateInitConfig } from './config.js'
 export { Reporter } from './reporter.js'
 export { Daemon } from './daemon.js'
 export { Route, buildRoutes, validateEndpointManifest } from './route.js'

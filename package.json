@@ -1,5 +1,5 @@
 {
-  "name": "@cloudflare-nodes/node-cli",
+  "name": "@velozitty/node-cli",
   "version": "1.0.0",
   "description": "Compute node sidecar daemon and CLI: registration, ingress reverse proxy, egress forward proxy, lifecycle signals, and hardware profiling",
   "license": "MIT",
@@ -7,7 +7,7 @@
   "type": "module",
   "main": "src/index.js",
   "bin": {
-    "cloudflare-node": "./bin/node.js"
+    "node-cli": "./bin/node.js"
   },
   "exports": {
     ".": "./src/index.js",

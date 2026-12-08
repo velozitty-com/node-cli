@@ -68,20 +68,20 @@ export function computeFingerprint() {
  *
  * @param {Object} [options={}] - Benchmark options
  * @param {number} [options.iterations=100000] - Hash iterations for the CPU score
- * @param {number} [options.diskBytes=8388608] - Bytes written for the disk sample
+ * @param {number} [options.disk_bytes=8388608] - Bytes written for the disk sample
  * @returns {Object} Benchmark report
  */
-export function runBenchmark({ iterations = 100000, diskBytes = 8388608 } = {}) {
+export function runBenchmark({ iterations = 100000, disk_bytes = 8388608 } = {}) {
   // Verifications
   if (!Number.isInteger(iterations) || iterations <= 0) {
     throw new TypeError('iterations must be a positive integer')
-  } else if (!Number.isInteger(diskBytes) || diskBytes <= 0) {
-    throw new TypeError('diskBytes must be a positive integer')
+  } else if (!Number.isInteger(disk_bytes) || disk_bytes <= 0) {
+    throw new TypeError('disk_bytes must be a positive integer')
   }
 
   const cpu = measureCpu(iterations)
   const memory = measureMemory()
-  const disk = measureDisk(diskBytes)
+  const disk = measureDisk(disk_bytes)
 
   return {
     cpu,
@@ -162,7 +162,7 @@ function measureMemory() {
 }
 
 function measureDisk(bytes) {
-  const target = path.join(os.tmpdir(), 'cloudflare-node-benchmark.bin')
+  const target = path.join(os.tmpdir(), 'node-cli-benchmark.bin')
   const payload = Buffer.alloc(bytes, 0x41)
   const started = process.hrtime.bigint()
 
@@ -180,7 +180,7 @@ function measureDisk(bytes) {
   }
 }
 
-function compositeScore(cpuOps, memoryBytes, diskBytes) {
-  const normalized = (cpuOps / 100000) + (memoryBytes / 1e9) + (diskBytes / 1e9)
+function compositeScore(cpuOps, memoryBytes, disk_bytes) {
+  const normalized = (cpuOps / 100000) + (memoryBytes / 1e9) + (disk_bytes / 1e9)
   return Number(normalized.toFixed(3))
 }

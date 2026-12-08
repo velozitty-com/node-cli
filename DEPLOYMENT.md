@@ -1,4 +1,4 @@
-# Deployment: `@cloudflare-nodes/node-cli`
+# Deployment: `@velozitty/node-cli`
 
 Operational procedure for installing, provisioning, supervising, and verifying a compute node.
 
@@ -9,7 +9,7 @@ Operational procedure for installing, provisioning, supervising, and verifying a
 | Requirement | Detail |
 | :--- | :--- |
 | **Runtime** | Node.js 20 or later |
-| **Platform** | Linux with a writable `/etc/cloudflare-nodes` and `/run/cloudflare-nodes` |
+| **Platform** | Linux with a writable `/etc/node-cli` and `/run/node-cli` |
 | **Network** | Outbound HTTPS to the cluster URL |
 | **Application** | A live upstream reachable from the host, for example `http://127.0.0.1:3000` |
 | **Cluster access** | An open enrollment window, or an operator-issued grant |
@@ -21,15 +21,15 @@ The package has no runtime dependencies.
 ## 2. Installation
 
 ```bash
-npm install -g @cloudflare-nodes/node-cli
-cloudflare-node --help
+npm install -g @velozitty/node-cli
+node-cli --help
 ```
 
 For a project-local installation:
 
 ```bash
-npm install --save @cloudflare-nodes/node-cli
-npx cloudflare-node status
+npm install --save @velozitty/node-cli
+npx node-cli status
 ```
 
 ---
@@ -37,15 +37,15 @@ npx cloudflare-node status
 ## 3. Directory Preparation
 
 ```bash
-install -d -m 0755 /etc/cloudflare-nodes
-install -d -m 0755 /run/cloudflare-nodes
+install -d -m 0755 /etc/node-cli
+install -d -m 0755 /run/node-cli
 ```
 
 | Path | Mode | Owner |
 | :--- | :--- | :--- |
-| `/etc/cloudflare-nodes` | `0755` | `root` |
-| `/etc/cloudflare-nodes/node_grant` | `0600` | The account running the daemon |
-| `/run/cloudflare-nodes` | `0755` | The account running the daemon |
+| `/etc/node-cli` | `0755` | `root` |
+| `/etc/node-cli/node_grant` | `0600` | The account running the daemon |
+| `/run/node-cli` | `0755` | The account running the daemon |
 
 The grant is the only credential on disk. It is created by `enroll` or by the first `init` after operator approval, and it is always written atomically.
 
@@ -54,7 +54,7 @@ The grant is the only credential on disk. It is created by `enroll` or by the fi
 ## 4. Enrollment
 
 ```bash
-cloudflare-node enroll \
+node-cli enroll \
   --domain example.com \
   --module checkout \
   --upstream http://127.0.0.1:3000 \
@@ -73,7 +73,7 @@ Polling continues for up to eight hours; a rejection terminates with exit code `
 ## 5. Starting the Daemon
 
 ```bash
-cloudflare-node init \
+node-cli init \
   --domain example.com \
   --module checkout \
   --upstream http://127.0.0.1:3000 \
@@ -91,7 +91,7 @@ The CLI does not install or generate `systemd` units. Supervisors such as `syste
 
 ```ini
 [Service]
-ExecStart=/usr/bin/cloudflare-node init --config /etc/cloudflare-nodes/node.json
+ExecStart=/usr/bin/node-cli init --config /etc/node-cli/node.json
 ExecReload=/bin/kill -USR1 $MAINPID
 TimeoutStopSec=150
 Restart=always
@@ -105,18 +105,18 @@ The unit above is illustrative; it is not shipped by the package.
 
 | Task | Command | Effect |
 | :--- | :--- | :--- |
-| Inspect state | `cloudflare-node status --json` | Reads the PID and the informational record. |
-| Force a report | `cloudflare-node notify` | Sends `SIGUSR1` for an immediate heartbeat. |
-| Drain | `cloudflare-node drain --timeout 60000` | Sends `SIGUSR2` and waits for `OFFLINE`. |
-| Stop | `cloudflare-node stop` | Sends `SIGTERM`, escalating to `SIGKILL`. |
-| Benchmark | `cloudflare-node benchmark --json` | Deterministic CPU, memory, and disk scores. |
-| Fingerprint | `cloudflare-node fingerprint --json` | Stable host digest and inventory. |
+| Inspect state | `node-cli status --json` | Reads the PID and the informational record. |
+| Force a report | `node-cli notify` | Sends `SIGUSR1` for an immediate heartbeat. |
+| Drain | `node-cli drain --timeout 60000` | Sends `SIGUSR2` and waits for `OFFLINE`. |
+| Stop | `node-cli stop` | Sends `SIGTERM`, escalating to `SIGKILL`. |
+| Benchmark | `node-cli benchmark --json` | Deterministic CPU, memory, and disk scores. |
+| Fingerprint | `node-cli fingerprint --json` | Stable host digest and inventory. |
 
 ### 6.1 Rotating a Grant
 
 1. Revoke the grant on the edge with `DELETE /cluster/grant/{id}`.
-2. Remove `/etc/cloudflare-nodes/node_grant`.
-3. Run `cloudflare-node enroll` again and approve the new ticket.
+2. Remove `/etc/node-cli/node_grant`.
+3. Run `node-cli enroll` again and approve the new ticket.
 4. Restart the daemon.
 
 A revoked grant causes the next handshake to fail with `401`, so the daemon cannot silently continue with stale authority.
@@ -126,10 +126,10 @@ A revoked grant causes the next handshake to fail with `401`, so the daemon cann
 ## 7. Local Development
 
 ```bash
-CLOUDFLARE_NODES_ALLOW_NON_LINUX=1 \
-CLOUDFLARE_NODES_ROOT=/tmp/cloudflare-nodes/etc \
-CLOUDFLARE_NODES_RUNTIME_ROOT=/tmp/cloudflare-nodes/run \
-cloudflare-node init --edge-url http://127.0.0.1:8787 --module checkout --upstream http://127.0.0.1:3000 --routes '[{"path":"/api/ping","methods":["GET"],"access":{"public":true}}]'
+NODE_CLI_ALLOW_NON_LINUX=1 \
+NODE_CLI_ROOT=/tmp/node-cli/etc \
+NODE_CLI_RUNTIME_ROOT=/tmp/node-cli/run \
+node-cli init --edge-url http://127.0.0.1:8787 --module checkout --upstream http://127.0.0.1:3000 --routes '[{"path":"/api/ping","methods":["GET"],"access":{"public":true}}]'
 ```
 
 Local mode requires `LOCAL=true` on the worker, which accepts synthetic grants and the `local-debug-secret` credential.

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { loadConfig, parseArgv, validateInitConfig } from '../src/config.js'
+import { loadConfig, parse_argv, validateInitConfig } from '../src/config.js'
 
 const DIRECTORY = fs.mkdtempSync(path.join(os.tmpdir(), 'node-cli-config-'))
 const CONFIG_PATH = path.join(DIRECTORY, 'node.json')
@@ -27,7 +27,7 @@ after(() => {
 
 describe('Argument parsing', () => {
   it('extracts commands, subcommands, and flags', () => {
-    const parsed = parseArgv(['init', '--module=checkout', '--json', '--listen-port', '9000', 'extra'])
+    const parsed = parse_argv(['init', '--module=checkout', '--json', '--listen-port', '9000', 'extra'])
     assert.equal(parsed.command, 'init')
     assert.equal(parsed.subcommand, 'extra')
     assert.equal(parsed.options.module, 'checkout')
@@ -44,10 +44,10 @@ describe('Configuration resolution', () => {
     const config = loadConfig({ config: CONFIG_PATH, domain: 'flag.example.com' })
 
     assert.equal(config.domain, 'flag.example.com')
-    assert.equal(config.edgeUrl, 'https://flag.example.com')
+    assert.equal(config.edge_url, 'https://flag.example.com')
     assert.equal(config.module, 'file-module')
-    assert.equal(config.listenPort, 8181)
-    assert.equal(config.pidPath, path.join('/run/cloudflare-nodes', 'node.pid'))
+    assert.equal(config.listen_port, 8181)
+    assert.equal(config.pid_path, path.join('/run/node-cli', 'node.pid'))
 
     delete process.env.DOMAIN
     delete process.env.MODULE
@@ -80,8 +80,8 @@ describe('Init validation', () => {
 
     assert.throws(() => validateInitConfig(Object.assign({}, base, { module: '' })), /--module is required/)
     assert.throws(() => validateInitConfig(Object.assign({}, base, { upstream: 'ftp://host' })), /--upstream is required/)
-    assert.throws(() => validateInitConfig(Object.assign({}, base, { edgeUrl: null })), /--edge-url or --domain/)
-    assert.throws(() => validateInitConfig(Object.assign({}, base, { egressPort: base.listenPort })), /must differ/)
+    assert.throws(() => validateInitConfig(Object.assign({}, base, { edge_url: null })), /--edge-url or --domain/)
+    assert.throws(() => validateInitConfig(Object.assign({}, base, { egress_port: base.listen_port })), /must differ/)
     assert.throws(() => validateInitConfig(Object.assign({}, base, { routes: [{ path: '/api/*', methods: ['GET'], access: { public: true } }] })), /illegal wildcard/)
   })
 })

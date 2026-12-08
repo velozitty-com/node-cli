@@ -28,23 +28,23 @@ export class EdgeClient {
    * Creates an edge client.
    *
    * @param {Object} options - Client options
-   * @param {string} options.edgeUrl - Cluster base URL
+   * @param {string} options.edge_url - Cluster base URL
    * @param {number} [options.timeout=DEFAULT_REQUEST_TIMEOUT] - Request timeout in milliseconds
-   * @param {Function} [options.fetchImpl=globalThis.fetch] - Fetch implementation
+   * @param {Function} [options.fetch_impl=globalThis.fetch] - Fetch implementation
    */
-  constructor({ edgeUrl, timeout = DEFAULT_REQUEST_TIMEOUT, fetchImpl = globalThis.fetch } = {}) {
+  constructor({ edge_url, timeout = DEFAULT_REQUEST_TIMEOUT, fetch_impl = globalThis.fetch } = {}) {
     // Verifications
-    if (typeof edgeUrl !== 'string' || !edgeUrl.startsWith('http')) {
-      throw new TypeError('edgeUrl must be a valid http url')
+    if (typeof edge_url !== 'string' || !edge_url.startsWith('http')) {
+      throw new TypeError('edge_url must be a valid http url')
     } else if (typeof timeout !== 'number' || timeout <= 0) {
       throw new TypeError('timeout must be a positive number')
-    } else if (typeof fetchImpl !== 'function') {
-      throw new TypeError('fetchImpl must be a function')
+    } else if (typeof fetch_impl !== 'function') {
+      throw new TypeError('fetch_impl must be a function')
     }
 
-    this.edgeUrl = edgeUrl.endsWith('/') ? edgeUrl.slice(0, -1) : edgeUrl
+    this.edge_url = edge_url.endsWith('/') ? edge_url.slice(0, -1) : edge_url
     this.timeout = timeout
-    this.fetchImpl = fetchImpl
+    this.fetch_impl = fetch_impl
   }
 
   // Public Methods
@@ -135,7 +135,7 @@ export class EdgeClient {
 
     let response
     try {
-      response = await this.fetchImpl(this.edgeUrl + pathname, init)
+      response = await this.fetch_impl(this.edge_url + pathname, init)
     } catch (err) {
       throw new Error('edge request failed: ' + err.message)
     }
@@ -151,7 +151,7 @@ export class EdgeClient {
     if (!response.ok || payload.success === false) {
       const error = new Error(payload.error || 'edge responded with status ' + response.status)
       error.status = response.status
-      error.retryAfter = response.headers.get('retry-after')
+      error.retry_after = response.headers.get('retry-after')
       throw error
     }
 

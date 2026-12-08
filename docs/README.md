@@ -1,6 +1,6 @@
 # Compute Node Sidecar & CLI
 
-This documentation suite specifies the sidecar daemon shipped as `@cloudflare-nodes/node-cli`. The package registers a host with a cluster, runs the ingress reverse proxy and the egress forward proxy, reports liveness, and profiles the hardware.
+This documentation suite specifies the sidecar daemon shipped as `@velozitty/node-cli`. The package registers a host with a cluster, runs the ingress reverse proxy and the egress forward proxy, reports liveness, and profiles the hardware.
 
 ---
 

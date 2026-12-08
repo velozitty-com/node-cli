@@ -25,22 +25,22 @@ export class IngressProxy {
    * @param {Object} options - Proxy options
    * @param {Object} options.config - Resolved configuration
    * @param {Object} options.machine - Lifecycle machine
-   * @param {Function} options.onDrain - Drain callback
+   * @param {Function} options.on_drain - Drain callback
    * @param {Object} [options.logger=console] - Logger
    */
-  constructor({ config, machine, onDrain, logger = console }) {
+  constructor({ config, machine, on_drain, logger = console }) {
     // Verifications
     if (!config || typeof config !== 'object') {
       throw new TypeError('config must be an object')
     } else if (!machine || typeof machine.isRoutable !== 'function') {
       throw new TypeError('machine must expose isRoutable')
-    } else if (typeof onDrain !== 'function') {
-      throw new TypeError('onDrain must be a function')
+    } else if (typeof on_drain !== 'function') {
+      throw new TypeError('on_drain must be a function')
     }
 
     this.config = config
     this.machine = machine
-    this.onDrain = onDrain
+    this.on_drain = on_drain
     this.logger = logger
     this.nodeKey = null
     this.upstream = new URL(config.upstream)
@@ -63,9 +63,9 @@ export class IngressProxy {
   listen() {
     return new Promise((resolve, reject) => {
       this.server.once('error', reject)
-      this.server.listen(this.config.listenPort, this.config.listenHost, () => {
+      this.server.listen(this.config.listen_port, this.config.listen_host, () => {
         this.server.removeListener('error', reject)
-        resolve({ host: this.config.listenHost, port: this.config.listenPort })
+        resolve({ host: this.config.listen_host, port: this.config.listen_port })
       })
     })
   }
@@ -108,7 +108,7 @@ export class IngressProxy {
     }
 
     if (pathname === '/drain' && request.method === 'POST') {
-      this.onDrain('edge')
+      this.on_drain('edge')
       response.writeHead(200, { 'Content-Type': 'application/json' })
       response.end(JSON.stringify({ success: true, status: NodeState.DRAINING }))
       return
